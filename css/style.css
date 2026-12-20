@@ -104,34 +104,20 @@ body {
     text-align: center;
 }
 
-.final-error,
 .final-message {
     grid-area: 1 / 1;
     margin: 0;
-}
-
-.final-error {
-    color: #d15124;
-    font-size: 26vw;
-    font-weight: 900;
-    line-height: 1;
-    white-space: nowrap;
-    text-shadow: 0 0 14px rgba(209, 81, 36, 0.55);
-    animation: final-error-flash 5s steps(1, end) forwards;
-}
-
-.final-message {
     font-size: clamp(20px, 4vw, 36px);
     font-weight: 700;
     opacity: 0;
 }
 
 .final-message-first {
-    animation: final-message-sequence 8s linear 6s forwards;
+    animation: final-message-sequence 8s linear 1.5s forwards;
 }
 
 .final-message-second {
-    animation: final-message-fade-in 1.5s ease-out 14s forwards;
+    animation: final-message-fade-in 1.5s ease-out 9.5s forwards;
 }
 
 @keyframes final-message-sequence {
@@ -150,32 +136,9 @@ body {
     }
 }
 
-@keyframes final-error-flash {
-    0% {
-        opacity: 1;
-    }
-
-    6.6667% {
-        opacity: 0;
-    }
-
-    13.3333% {
-        opacity: 1;
-    }
-
-    20% {
-        opacity: 0;
-    }
-
-    26.6667% {
-        opacity: 1;
-    }
-
-    33.3333% {
-        opacity: 0;
-    }
-
-    40% {
+@keyframes final-message-sequence-reduced {
+    0%,
+    62.5% {
         opacity: 1;
     }
 
@@ -191,32 +154,34 @@ body {
     }
 }
 
-.restart-prompt {
+.restart-options {
     position: absolute;
     inset: 0;
     display: flex;
     z-index: 1;
-    align-items: flex-end;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
     padding: 0 24px clamp(24px, 6vh, 60px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    animation: restart-prompt-fade-in 0.6s ease-out 16s forwards;
+}
+
+.restart-options.is-active {
+    pointer-events: auto;
+}
+
+.restart-option {
+    display: inline-block;
     color: inherit;
     font-size: clamp(16px, 2.4vw, 24px);
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    animation: restart-prompt-fade-in 0.6s ease-out 20.5s forwards;
-}
-
-.restart-prompt.is-active {
-    pointer-events: auto;
-}
-
-.restart-prompt span {
-    display: inline-block;
-    animation: reveal-prompt-blink 1.2s ease-in-out 20.5s infinite;
+    animation: reveal-prompt-blink 1.2s ease-in-out 16s infinite;
 }
 
 @keyframes restart-prompt-fade-in {
@@ -299,29 +264,25 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .final-error {
-        display: none;
-    }
-
     .final-message-first {
         grid-area: 1 / 1;
-        opacity: 1;
-        animation: none;
+        opacity: 0;
+        animation: final-message-sequence-reduced 8s steps(1, end) 1.5s forwards;
     }
 
     .final-message-second {
-        grid-area: 2 / 1;
-        opacity: 1;
-        animation: none;
+        grid-area: 1 / 1;
+        opacity: 0;
+        animation: final-message-fade-in 1ms steps(1, end) 9.5s forwards;
     }
 
-    .restart-prompt {
-        opacity: 1;
-        visibility: visible;
-        animation: none;
+    .restart-options {
+        opacity: 0;
+        visibility: hidden;
+        animation: restart-prompt-fade-in 1ms steps(1, end) 16s forwards;
     }
 
-    .restart-prompt span {
+    .restart-option {
         animation: none;
     }
 
