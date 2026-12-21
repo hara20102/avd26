@@ -228,7 +228,7 @@ body {
 }
 
 .result-image.is-falling {
-    transition: top 0.6s cubic-bezier(0.55, 0.05, 0.75, 0.35), transform 0.6s ease-out;
+    transition: top 0.35s cubic-bezier(0.55, 0.05, 0.75, 0.35), transform 0.35s ease-out;
 }
 
 .result-image.is-removing {

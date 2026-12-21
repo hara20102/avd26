@@ -20,9 +20,10 @@ for (let index = availableImageFileNames.length - 1; index > 0; index--) {
 }
 
 const imageFileNames = availableImageFileNames.slice(0, Math.max(0, availableImageFileNames.length - 10));
-const resultImages = imageFileNames.map(function (fileName) {
+const resultImages = imageFileNames.map(function (fileName, index) {
     const image = document.createElement("img");
     image.className = "result-image";
+    image.style.zIndex = String(index + 1);
     image.src = `./img/${fileName}`;
     image.alt = `王橙組成圖片 ${fileName.slice(4, 6)}`;
     image.addEventListener("load", positionImages);
@@ -118,7 +119,7 @@ function beginImageDrop() {
     postRevealStage = "dropping";
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     revealPrompt.hidden = true;
-    resultScreen.setAttribute("aria-label", "圖片逐張落下中");
+    resultScreen.setAttribute("aria-label", "圖片每次兩張落下中");
 
     resultImages.forEach(function (image) {
         image.classList.add("is-falling");
@@ -137,8 +138,8 @@ function moveImagesToBottom(prefersReducedMotion) {
     const screenTop = resultScreen.getBoundingClientRect().top;
     const bottomEdge = window.innerHeight - screenTop;
     const lowerThirdTop = window.innerHeight * 2 / 3 - screenTop;
-    const dropInterval = prefersReducedMotion ? 0 : 100;
-    const dropDuration = prefersReducedMotion ? 0 : 600;
+    const dropInterval = prefersReducedMotion ? 0 : 50;
+    const dropDuration = prefersReducedMotion ? 0 : 350;
     const dropOrder = resultImages.slice();
     let dropIndex = 0;
 
@@ -152,28 +153,33 @@ function moveImagesToBottom(prefersReducedMotion) {
         resultScreen.setAttribute("aria-label", "圖片已隨機散佈於畫面下方三分之一，點擊以移除圖片");
     }
 
-    function dropNextImage() {
-        const image = dropOrder[dropIndex];
-        const currentTop = parseFloat(image.style.top);
-        const imageHeight = image.offsetHeight;
-        const bottomAlignedTop = Math.max(0, bottomEdge - imageHeight);
-        const lowestRandomTop = Math.max(currentTop, lowerThirdTop - imageHeight / 2);
-        const highestRandomTop = Math.max(lowestRandomTop, bottomAlignedTop);
-        const targetTop = lowestRandomTop + Math.random() * (highestRandomTop - lowestRandomTop);
+    function dropNextPair() {
+        const pairEndIndex = Math.min(dropIndex + 2, dropOrder.length);
 
-        image.style.top = `${targetTop}px`;
-        image.style.transform = `rotate(${image.dataset.fallAngle})`;
+        while (dropIndex < pairEndIndex) {
+            const image = dropOrder[dropIndex];
+            const currentTop = parseFloat(image.style.top);
+            const imageHeight = image.offsetHeight;
+            const bottomAlignedTop = Math.max(0, bottomEdge - imageHeight);
+            const lowestRandomTop = Math.max(currentTop, lowerThirdTop - imageHeight / 2);
+            const highestRandomTop = Math.max(lowestRandomTop, bottomAlignedTop);
+            const targetTop = lowestRandomTop + Math.random() * (highestRandomTop - lowestRandomTop);
 
-        dropIndex++;
+            image.style.top = `${targetTop}px`;
+            image.style.transform = `rotate(${image.dataset.fallAngle})`;
+
+            dropIndex++;
+        }
+
         if (dropIndex < dropOrder.length) {
-            window.setTimeout(dropNextImage, dropInterval);
+            window.setTimeout(dropNextPair, dropInterval);
             return;
         }
 
         window.setTimeout(finishDrop, dropDuration);
     }
 
-    dropNextImage();
+    dropNextPair();
 }
 
 function removeNextImageBatch() {
@@ -189,11 +195,14 @@ function removeNextImageBatch() {
         .map(function (image) {
             return {
                 image: image,
-                bounds: image.getBoundingClientRect()
+                bounds: image.getBoundingClientRect(),
+                zIndex: Number(image.style.zIndex)
             };
         })
         .sort(function (first, second) {
-            return first.bounds.top - second.bounds.top || first.bounds.left - second.bounds.left;
+            return first.bounds.top - second.bounds.top
+                || second.zIndex - first.zIndex
+                || first.bounds.left - second.bounds.left;
         })
         .slice(0, removalCount)
         .map(function (entry) {
@@ -206,7 +215,7 @@ function removeNextImageBatch() {
 
     postRevealStage = "removing";
     revealPrompt.hidden = true;
-    resultScreen.setAttribute("aria-label", "圖片正由上至下依序消失");
+    resultScreen.setAttribute("aria-label", "圖片正由上方至下方、上層優先依序消失");
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const removalDuration = prefersReducedMotion ? 0 : 250;
@@ -366,7 +375,6 @@ function positionImages() {
         image.style.left = `${bestPlacement.center.x - imageWidth / 2}px`;
         image.style.top = `${bestPlacement.center.y - displayedHeight / 2}px`;
         image.style.transform = "rotate(0deg)";
-        image.style.zIndex = String(Math.floor(Math.random() * resultImages.length));
     });
 
     layoutReady = true;
