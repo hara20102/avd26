@@ -10,10 +10,13 @@
     box-sizing: border-box;
 }
 
+html,
 body {
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
     background: #eaeaea;
     color: #1a1a1a;
 }
